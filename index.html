@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>四字熟語クイズ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;700&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1612;
+    --ink-mid: #4a433c;
+    --ink-light: #9a9088;
+    --paper: #faf8f4;
+    --paper-warm: #f2ede4;
+    --paper-card: #ffffff;
+    --accent: #8b2635;
+    --accent-light: #f5e8ea;
+    --accent-mid: #c84255;
+    --green: #2d6a4f;
+    --green-light: #e8f5ee;
+    --border: rgba(26,22,18,0.12);
+    --radius: 12px;
+    --shadow: 0 2px 16px rgba(26,22,18,0.08);
+  }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(26,22,18,0.04) 28px);
+  }
+
+  .container { max-width: 640px; margin: 0 auto; }
+
+  h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 28px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: var(--ink-light);
+    letter-spacing: 0.05em;
+    margin-bottom: 2rem;
+  }
+
+  .card {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1rem;
+  }
+
+  /* LANDING */
+  #sc-landing { text-align: center; }
+  #sc-landing .hero { padding: 1.5rem 0 2rem; }
+  #sc-landing .hero h2 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 22px; font-weight: 500;
+    margin-bottom: 8px; color: var(--ink);
+  }
+  #sc-landing .hero p { font-size: 14px; color: var(--ink-mid); margin-bottom: 2rem; }
+  .btn-group { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .btn-primary {
+    padding: 13px 36px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-primary:hover { background: #6e1d28; }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-outline {
+    padding: 13px 36px;
+    background: transparent;
+    color: var(--ink-mid);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-outline:hover { background: var(--paper-warm); }
+
+  /* BACK */
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--ink-light);
+    cursor: pointer; background: none; border: none;
+    margin-bottom: 1.25rem; padding: 0;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+  .back-link:hover { color: var(--ink); }
+
+  /* NAME */
+  .center-card h3 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 20px; font-weight: 500;
+    margin-bottom: 6px; text-align: center;
+  }
+  .center-card p { font-size: 14px; color: var(--ink-mid); text-align: center; margin-bottom: 1.5rem; line-height: 1.8; }
+  .center-card input, .pw-card input {
+    display: block; width: 100%; max-width: 300px;
+    margin: 0 auto 1rem;
+    padding: 11px 16px; font-size: 15px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    text-align: center;
+  }
+  .center-card input:focus, .pw-card input:focus {
+    outline: none;
+    border-color: var(--accent-mid);
+    box-shadow: 0 0 0 3px rgba(139,38,53,0.12);
+  }
+  .err-msg { font-size: 13px; color: var(--accent); text-align: center; margin-bottom: 10px; display: none; }
+
+  /* PROGRESS */
+  .progress-bar-bg {
+    height: 3px; background: var(--paper-warm);
+    border-radius: 2px; margin-bottom: 1.25rem;
+  }
+  .progress-bar-fill {
+    height: 3px; background: var(--accent);
+    border-radius: 2px; transition: width 0.4s ease;
+  }
+  .score-row {
+    display: flex; justify-content: space-between;
+    margin-bottom: 1rem; font-size: 13px; color: var(--ink-light);
+  }
+
+  /* QUESTION */
+  .q-card { border-left: 3px solid var(--accent); }
+  .q-num { font-size: 11px; color: var(--ink-light); letter-spacing: 0.08em; margin-bottom: 8px; }
+  .q-text {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 17px; font-weight: 500;
+    color: var(--ink); line-height: 1.7;
+  }
+  .q-yomi { font-size: 13px; color: var(--ink-light); margin-top: 6px; }
+
+  /* CHOICES */
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .choice-btn {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left;
+    line-height: 1.6;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .choice-btn:hover:not(:disabled) { background: var(--paper-warm); border-color: rgba(26,22,18,0.2); }
+  .choice-btn.correct { background: var(--green-light); border-color: var(--green); color: var(--green); }
+  .choice-btn.wrong { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+  .choice-btn.reveal { background: var(--green-light); border-color: var(--green); color: var(--green); }
+  .choice-btn:disabled { cursor: default; }
+
+  /* EXPLANATION */
+  .explanation {
+    background: var(--paper-warm);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    font-size: 14px;
+    color: var(--ink-mid);
+    line-height: 1.8;
+    display: none;
+    border-left: 3px solid var(--ink-light);
+  }
+  .elabel { font-size: 11px; font-weight: 500; color: var(--ink-light); letter-spacing: 0.08em; margin-bottom: 4px; }
+
+  /* NEXT */
+  .next-btn {
+    width: 100%; padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--paper-card);
+    font-size: 15px;
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--ink);
+    cursor: pointer;
+    display: none;
+    transition: background 0.12s;
+  }
+  .next-btn:hover { background: var(--paper-warm); }
+
+  /* RESULT */
+  .result-card { text-align: center; }
+  .result-name { font-size: 14px; color: var(--ink-light); margin-bottom: 8px; }
+  .result-score {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 56px; font-weight: 700; color: var(--accent);
+    line-height: 1;
+  }
+  .result-lbl { font-size: 14px; color: var(--ink-light); margin-top: 6px; }
+  .result-msg { font-size: 17px; font-weight: 500; margin: 1.25rem 0 1.75rem; color: var(--ink); }
+  .restart-btn {
+    padding: 10px 28px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--paper-card);
+    font-size: 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--ink-mid);
+    cursor: pointer;
+  }
+  .restart-btn:hover { background: var(--paper-warm); }
+
+  /* TEACHER */
+  .pw-card { text-align: center; }
+  .pw-card h3 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 20px; font-weight: 500;
+    margin-bottom: 6px; color: var(--ink);
+  }
+  .pw-card p { font-size: 14px; color: var(--ink-mid); margin-bottom: 1.5rem; }
+  .pw-hint { font-size: 12px; color: var(--ink-light); margin-top: 0.75rem; }
+
+  .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+  .dash-header h3 { font-family: 'Noto Serif JP', serif; font-size: 18px; font-weight: 500; }
+  .refresh-btn {
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    background: var(--paper-card);
+    color: var(--ink-mid);
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+  .refresh-btn:hover { background: var(--paper-warm); }
+
+  .summary-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .metric { background: var(--paper-warm); border-radius: 10px; padding: 1rem; text-align: center; }
+  .metric-val { font-family: 'Noto Serif JP', serif; font-size: 24px; font-weight: 700; color: var(--ink); }
+  .metric-label { font-size: 11px; color: var(--ink-light); margin-top: 4px; letter-spacing: 0.06em; }
+
+  .student-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .student-table th {
+    text-align: left; padding: 8px 12px;
+    font-size: 11px; font-weight: 500;
+    color: var(--ink-light); letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--border);
+  }
+  .student-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--ink); }
+  .student-table tr:last-child td { border-bottom: none; }
+  .student-table tr:hover td { background: var(--paper-warm); }
+
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; }
+  .badge-s { background: var(--green-light); color: var(--green); }
+  .badge-a { background: #e8f0fb; color: #1a4a8a; }
+  .badge-b { background: #fef3e2; color: #8a5a10; }
+  .badge-c { background: var(--accent-light); color: var(--accent); }
+
+  .empty-msg { text-align: center; padding: 2.5rem; font-size: 14px; color: var(--ink-light); }
+  .clear-btn {
+    margin-top: 1rem; padding: 6px 14px;
+    border: 1px solid rgba(139,38,53,0.3);
+    border-radius: 6px; font-size: 13px;
+    background: transparent; color: var(--accent);
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+  .clear-btn:hover { background: var(--accent-light); }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  @media (max-width: 480px) {
+    .choices { grid-template-columns: 1fr; }
+    .btn-group { flex-direction: column; align-items: center; }
+    .summary-row { grid-template-columns: repeat(3,1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>四字熟語クイズ</h1>
+  <p class="subtitle">全12問 ・ 四択 ・ 標準レベル</p>
+
+  <!-- LANDING -->
+  <div class="screen active" id="sc-landing">
+    <div class="card">
+      <div id="sc-landing-inner" style="text-align:center;padding:1rem 0;">
+        <p style="font-size:14px;color:var(--ink-mid);margin-bottom:2rem;line-height:1.9;">
+          曖昧模糊・悪戦苦闘・意気投合など<br>12の四字熟語に挑戦しよう！
+        </p>
+        <div class="btn-group">
+          <button class="btn-primary" onclick="go('sc-name')">▶ 生徒用クイズを始める</button>
+          <button class="btn-outline" onclick="go('sc-pw')">教師用 結果確認</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAME ENTRY -->
+  <div class="screen" id="sc-name">
+    <button class="back-link" onclick="go('sc-landing')">← トップへ戻る</button>
+    <div class="card center-card">
+      <h3>クイズスタート</h3>
+      <p>名前を入力してください</p>
+      <input type="text" id="name-input" placeholder="例：山田花子" maxlength="20" />
+      <div class="err-msg" id="name-err">名前を入力してください</div>
+      <button class="btn-primary" onclick="startQuiz()">クイズを始める</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="sc-quiz">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="pbar" style="width:0%"></div></div>
+    <div class="score-row">
+      <span id="q-counter">問題 1 / 12</span>
+      <span id="score-disp">正解: 0</span>
+    </div>
+    <div class="card q-card">
+      <div class="q-num" id="q-num">第1問</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="q-yomi" id="q-yomi"></div>
+    </div>
+    <div class="choices" id="choices"></div>
+    <div class="explanation" id="explanation">
+      <div class="elabel">解説</div>
+      <div id="exp-text"></div>
+    </div>
+    <button class="next-btn" id="next-btn">次の問題へ →</button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="sc-result">
+    <div class="card result-card">
+      <div class="result-name" id="res-name"></div>
+      <div class="result-score" id="res-score"></div>
+      <div class="result-lbl">12問中の正解数</div>
+      <div class="result-msg" id="res-msg"></div>
+      <button class="restart-btn" onclick="doRestart()">もう一度挑戦する</button>
+    </div>
+  </div>
+
+  <!-- TEACHER PASSWORD -->
+  <div class="screen" id="sc-pw">
+    <button class="back-link" onclick="go('sc-landing')">← トップへ戻る</button>
+    <div class="card pw-card">
+      <h3>教師用ログイン</h3>
+      <p>パスワードを入力してください</p>
+      <input type="password" id="pw-input" placeholder="パスワード" />
+      <div class="err-msg" id="pw-err">パスワードが違います</div>
+      <button class="btn-primary" onclick="checkPw()">結果を確認する</button>
+      <p class="pw-hint">パスワード: teacher123</p>
+    </div>
+  </div>
+
+  <!-- TEACHER DASHBOARD -->
+  <div class="screen" id="sc-dash">
+    <button class="back-link" onclick="go('sc-landing')">← トップへ戻る</button>
+    <div class="card">
+      <div class="dash-header">
+        <h3>受講者スコア一覧</h3>
+        <button class="refresh-btn" onclick="loadScores()">↻ 更新</button>
+      </div>
+      <div class="summary-row">
+        <div class="metric"><div class="metric-val" id="m-count">-</div><div class="metric-label">受講者数</div></div>
+        <div class="metric"><div class="metric-val" id="m-avg">-</div><div class="metric-label">平均点</div></div>
+        <div class="metric"><div class="metric-val" id="m-top">-</div><div class="metric-label">最高点</div></div>
+      </div>
+      <div id="table-wrap"></div>
+      <div style="text-align:right;">
+        <button class="clear-btn" onclick="clearScores()">データをリセット</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QS=[
+  {word:"曖昧模糊",yomi:"（あいまいもこ）",question:"「曖昧模糊」の意味として正しいものはどれですか？",choices:["物事がはっきりせず、ぼんやりしているさま","争いが激しく、決着がつかないさま","互いに心が通じ合い、仲よくなること","一つのことに集中して取り組むこと"],answer:0,explanation:"「曖昧模糊」は物事の輪郭がぼやけてはっきりしないさまです。「曖昧」も「模糊」もどちらも「ぼんやりしている」という意味で、強調のために重ねて使われています。"},
+  {word:"悪戦苦闘",yomi:"（あくせんくとう）",question:"「悪戦苦闘」を最もよく表す場面はどれですか？",choices:["仲間と楽しくスポーツを楽しんでいる","困難な状況で必死に努力し、もがいている","のんびりと散歩を楽しんでいる","敵を一気に全員捕まえた"],answer:1,explanation:"「悪戦苦闘」は不利な状況の中で懸命に戦ったり苦しみながら取り組んだりすることです。"},
+  {word:"悪口雑言",yomi:"（あっこうぞうごん）",question:"「悪口雑言」の「雑言」とはどういう意味ですか？",choices:["さまざまな言語で話すこと","口が悪いこと","口ぎたない言葉・ののしり言葉","丁寧な言葉遣い"],answer:2,explanation:"「雑言」はののしりや中傷の言葉を指します。「悪口雑言」はひどい悪口やののしりの言葉を次々と並べ立てることです。"},
+  {word:"暗中模索",yomi:"（あんちゅうもさく）",question:"「暗中模索」の心情として最も近いものはどれですか？",choices:["答えが見えており、確信を持って進んでいる","手がかりがなく、何をすべきかわからないまま試みている","明るい未来を想像してわくわくしている","目標を達成して満足している"],answer:1,explanation:"「暗中模索」は暗闇の中で手探りするように、方針もわからないまま試行錯誤することです。"},
+  {word:"意気投合",yomi:"（いきとうごう）",question:"「意気投合」が使われる場面として適切なのはどれですか？",choices:["二人が口論になり、激しく言い争う","初対面なのに話が弾み、すっかり仲よくなった","チームが作戦を立てて敵に挑む","一人で黙々と作業を続ける"],answer:1,explanation:"「意気投合」は互いの気持ちや考えがぴったり合い、すぐに打ち解けて親しくなることです。"},
+  {word:"一意専心",yomi:"（いちいせんしん）",question:"「一意専心」と同じ意味に最も近い四字熟語はどれですか？",choices:["一網打尽","一騎当千","一心不乱","一触即発"],answer:2,explanation:"「一意専心」はひたすら一つのことだけに心を集中させることです。「一心不乱」も同義として使われます。"},
+  {word:"一日千秋",yomi:"（いちじつせんしゅう）",question:"「一日千秋の思い」という表現が表す心情はどれですか？",choices:["一日が長く感じられ、退屈している","待ち遠しくて、一日が千年にも感じられるほど焦がれている","千年生きたいという長寿への願望","毎日が充実していて幸せを感じている"],answer:1,explanation:"「一日千秋」は一日が千年のように感じられるほど待ち遠しいさまを表します。"},
+  {word:"一網打尽",yomi:"（いちもうだじん）",question:"「一網打尽」の使い方として正しいものはどれですか？",choices:["一人の犯人をじっくりと追跡して捕まえた","逃げる相手を一匹だけ網で捕まえた","犯罪グループのメンバー全員を一度に検挙した","問題を一つずつ丁寧に解決していった"],answer:2,explanation:"「一網打尽」は一枚の網で魚を残らず捕るように、多くの者を一度に全員捕らえることです。"},
+  {word:"一蓮托生",yomi:"（いちれんたくしょう）",question:"「一蓮托生」の意味として正しいものはどれですか？",choices:["一人の力で困難を乗り越えること","良いことも悪いことも、運命をともにすること","仲間を裏切って自分だけ助かること","蓮の花のように清らかに生きること"],answer:1,explanation:"「一蓮托生」はもともと仏教用語で、転じて結果が良くても悪くても行動をともにする関係を指します。"},
+  {word:"一騎当千",yomi:"（いっきとうせん）",question:"「一騎当千」はどんな人物を表す言葉ですか？",choices:["千人の兵士を率いる将軍","一人で千人分の力を持つほど傑出した人物","千回の戦いで一度も負けなかった武将","騎馬隊で千里を走った勇士"],answer:1,explanation:"「一騎当千」は一人の騎士が千人の敵に匹敵するほど強いことを意味し、転じて群を抜いて優れた人物にも使われます。"},
+  {word:"一触即発",yomi:"（いっしょくそくはつ）",question:"「一触即発の状況」とはどのような状況ですか？",choices:["すべてが解決し、平和が訪れた状況","少し触れただけで爆発しそうなほど、極めて危険な緊張状態","徐々に物事が好転し始めている状況","長い話し合いの末に合意に達した状況"],answer:1,explanation:"「一触即発」はわずかに触れただけで爆発しそうなほど、緊張が極限まで高まった危険な状態を指します。"},
+  {word:"一進一退",yomi:"（いっしんいったい）",question:"「一進一退を繰り返す」という表現が最も適切な場面はどれですか？",choices:["完全に回復に向かっている病状","一方的に攻め続けて勝利をつかむ試合","病状が良くなったり悪くなったりしている","全員が一斉に前進して敵陣を突破した"],answer:2,explanation:"「一進一退」は進んだり退いたりを繰り返すことで、状況が一方に定まらず変動するさまです。"}
+];
+
+const STORAGE_KEY='quiz_scores_v3';
+const PW='teacher123';
+let playerName='',current=0,score=0,answered=false;
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function startQuiz(){
+  const v=document.getElementById('name-input').value.trim();
+  if(!v){document.getElementById('name-err').style.display='block';return;}
+  document.getElementById('name-err').style.display='none';
+  playerName=v;current=0;score=0;answered=false;
+  go('sc-quiz');render();
+}
+document.getElementById('name-input').addEventListener('keydown',e=>{if(e.key==='Enter')startQuiz();});
+
+function render(){
+  const q=QS[current];
+  document.getElementById('pbar').style.width=((current/12)*100)+'%';
+  document.getElementById('q-counter').textContent=`問題 ${current+1} / 12`;
+  document.getElementById('score-disp').textContent=`正解: ${score}`;
+  document.getElementById('q-num').textContent=`第${current+1}問`;
+  document.getElementById('q-text').textContent=q.question;
+  document.getElementById('q-yomi').textContent=q.yomi;
+  const ch=document.getElementById('choices');ch.innerHTML='';
+  q.choices.forEach((c,i)=>{
+    const b=document.createElement('button');b.className='choice-btn';
+    b.textContent=['ア','イ','ウ','エ'][i]+'. '+c;
+    b.onclick=()=>select(i);ch.appendChild(b);
+  });
+  document.getElementById('explanation').style.display='none';
+  document.getElementById('next-btn').style.display='none';
+  answered=false;
+}
+
+function select(idx){
+  if(answered)return;answered=true;
+  const q=QS[current];
+  document.querySelectorAll('.choice-btn').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.answer)b.classList.add(i===idx?'correct':'reveal');
+    else if(i===idx)b.classList.add('wrong');
+  });
+  if(idx===q.answer)score++;
+  document.getElementById('score-disp').textContent=`正解: ${score}`;
+  document.getElementById('exp-text').textContent=(idx===q.answer?'✓ 正解！　':'✗ 不正解。　')+q.explanation;
+  document.getElementById('explanation').style.display='block';
+  const nb=document.getElementById('next-btn');
+  nb.style.display='block';nb.textContent=current<11?'次の問題へ →':'結果を見る';
+}
+
+document.getElementById('next-btn').onclick=()=>{
+  current++;if(current<12){render();}else{showResult();}
+};
+
+function showResult(){
+  go('sc-result');
+  document.getElementById('res-name').textContent=playerName+'さんの結果';
+  document.getElementById('res-score').textContent=score+' / 12';
+  const msgs=['もう一度チャレンジしてみましょう！','惜しい！あと少しです','なかなかの実力です！','素晴らしい！四字熟語マスター！'];
+  document.getElementById('res-msg').textContent=msgs[score<=4?0:score<=7?1:score<=10?2:3];
+  saveScore();
+}
+
+function saveScore(){
+  try{
+    const key=STORAGE_KEY;
+    let list=JSON.parse(localStorage.getItem(key)||'[]');
+    list.push({name:playerName,score,time:new Date().toLocaleString('ja-JP',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})});
+    localStorage.setItem(key,JSON.stringify(list));
+  }catch(e){console.error(e);}
+}
+
+function getScores(){
+  try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');}catch(e){return[];}
+}
+
+function doRestart(){
+  document.getElementById('name-input').value='';
+  go('sc-name');
+}
+
+function checkPw(){
+  if(document.getElementById('pw-input').value===PW){
+    document.getElementById('pw-err').style.display='none';
+    go('sc-dash');loadScores();
+  }else{
+    document.getElementById('pw-err').style.display='block';
+  }
+}
+document.getElementById('pw-input').addEventListener('keydown',e=>{if(e.key==='Enter')checkPw();});
+
+function loadScores(){
+  const scores=getScores();
+  const tw=document.getElementById('table-wrap');
+  if(!scores.length){
+    tw.innerHTML='<div class="empty-msg">まだ受講者データがありません</div>';
+    ['m-count','m-avg','m-top'].forEach(id=>document.getElementById(id).textContent='-');
+    return;
+  }
+  scores.sort((a,b)=>b.score-a.score);
+  document.getElementById('m-count').textContent=scores.length;
+  document.getElementById('m-avg').textContent=(scores.reduce((s,r)=>s+r.score,0)/scores.length).toFixed(1);
+  document.getElementById('m-top').textContent=Math.max(...scores.map(r=>r.score))+'/12';
+  let html='<table class="student-table"><thead><tr><th>順位</th><th>名前</th><th>点数</th><th>評価</th><th>受検時刻</th></tr></thead><tbody>';
+  scores.forEach((s,i)=>{
+    const p=Math.round(s.score/12*100);
+    const[cls,lbl]=p>=90?['badge-s','S']:p>=70?['badge-a','A']:p>=50?['badge-b','B']:['badge-c','C'];
+    html+=`<tr><td>${i+1}</td><td>${s.name}</td><td>${s.score} / 12</td><td><span class="badge ${cls}">${lbl}</span></td><td>${s.time||'-'}</td></tr>`;
+  });
+  tw.innerHTML=html+'</tbody></table>';
+}
+
+function clearScores(){
+  if(!confirm('全データをリセットします。よろしいですか？'))return;
+  localStorage.removeItem(STORAGE_KEY);loadScores();
+}
+</script>
+</body>
+</html>
